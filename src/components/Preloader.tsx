@@ -1,9 +1,18 @@
+"use client";
+
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import {
   PRELOADER_PRODUCTS,
   BEDO_PATHS,
 } from "./preloaderData";
+
+// تعريف متغير عام في المتصفح يتصفّر فقط عند عمل Refresh كامل للصفحة
+declare global {
+  interface Window {
+    __BEDO_PRELOADED__?: boolean;
+  }
+}
 
 const playTechCompleteSound = () => {
   try {
@@ -44,14 +53,29 @@ const playTechCompleteSound = () => {
 export const Preloader: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
-  const [isFinished, setIsFinished] = useState(false);
+  // التحقق فوراً هل تم تشغيله مسبقاً في هذه الزيارة أم لا
+  const [isFinished, setIsFinished] = useState<boolean>(
+    () => {
+      if (typeof window !== "undefined") {
+        return Boolean(window.__BEDO_PRELOADED__);
+      }
+      return false;
+    },
+  );
 
   useEffect(() => {
+    // إذا كان قد عمل مسبقاً، لا تفعل شيئاً واخرج فوراً
+    if (window.__BEDO_PRELOADED__) {
+      setIsFinished(true);
+      return;
+    }
+
     document.body.style.overflow = "hidden";
     const ctx = gsap.context(() => {
       const progressObj = { val: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
+          window.__BEDO_PRELOADED__ = true; // تسجيل أن التحميل اكتمل لهذه الزيارة
           document.body.style.overflow = "";
           setIsFinished(true);
         },
@@ -70,7 +94,6 @@ export const Preloader: React.FC = () => {
         });
       });
 
-      // شريط التقدم والعداد الرقمي
       tl.to(
         progressObj,
         {
@@ -105,37 +128,31 @@ export const Preloader: React.FC = () => {
           { scale: 1, duration: 0.35, stagger: 0.05 },
           0.15,
         )
-
-        // 1. دخول ديناميكي للبطاقات من اتجاهات وزوايا مختلفة
         .fromTo(
           ".product-card",
           {
-            x: (i) => (i === 0 ? -70 : i === 2 ? 70 : 0),
-            y: (i) => (i === 1 ? 65 : 25),
-            rotation: (i) =>
-              i === 0 ? -8 : i === 2 ? 8 : 0,
-            scale: 0.8,
+            x: (i) => (i % 2 === 0 ? -60 : 60),
+            y: 25,
+            scale: 0.85,
             opacity: 0,
           },
           {
             x: 0,
             y: 0,
-            rotation: 0,
             scale: 1,
             opacity: 1,
-            duration: 0.75,
-            stagger: 0.14,
+            duration: 0.7,
+            stagger: 0.15,
             ease: "back.out(1.4)",
           },
           0.25,
         )
-        // 2. حركة بانورامية وتكبير مستمر للصور داخل البطاقات
         .fromTo(
           ".product-img",
-          { scale: 1.35, xPercent: -6 },
+          { scale: 1.3, xPercent: -5 },
           {
             scale: 1.05,
-            xPercent: 6,
+            xPercent: 5,
             duration: 1.8,
             stagger: 0.15,
             ease: "sine.inOut",
@@ -153,32 +170,24 @@ export const Preloader: React.FC = () => {
           },
           "<0.1",
         )
-
-        // 3. حركة طفو متناوبة للبطاقات حتى لا تبقى ثابتة
         .to(
           ".product-card",
           {
-            y: (i) => (i % 2 === 0 ? -12 : 12),
-            rotation: (i) =>
-              i === 0 ? -1.5 : i === 2 ? 1.5 : 0,
-            duration: 0.85,
+            x: (i) => (i % 2 === 0 ? 8 : -8),
+            duration: 0.8,
             yoyo: true,
             repeat: 1,
             ease: "sine.inOut",
           },
           "-=0.9",
         )
-
-        // 4. اندماج البطاقات نحو المنتصف تمهيداً لظهور شعار BEDO
         .to(".product-card", {
-          x: (i) => (i === 0 ? 110 : i === 2 ? -110 : 0),
+          y: (i) => (i === 0 ? 90 : i === 2 ? -90 : 0),
           scale: 0.4,
           opacity: 0,
           duration: 0.5,
           ease: "power3.in",
         })
-
-        // 5. رسم وملء كلمة BEDO بالبرتقالي + الصوت
         .set(".logo-stage", { autoAlpha: 1 })
         .to(letters, {
           strokeDashoffset: 0,
@@ -232,21 +241,20 @@ export const Preloader: React.FC = () => {
           backgroundSize: "36px 36px",
         }}
       />
-      <div className="geo-line absolute top-11 sm:top-14 w-full h-[1px] bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
-      <div className="geo-line absolute bottom-12 sm:bottom-14 w-full h-[1px] bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
-      <div className="geo-corner absolute top-4 left-4 sm:top-6 sm:left-6 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-l-2 border-orange-500" />
-      <div className="geo-corner absolute top-4 right-4 sm:top-6 sm:right-6 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-r-2 border-orange-500" />
-      <div className="geo-corner absolute bottom-4 left-4 sm:bottom-6 sm:left-6 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-l-2 border-orange-500" />
-      <div className="geo-corner absolute bottom-4 right-4 sm:bottom-6 sm:right-6 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-r-2 border-orange-500" />
+      <div className="geo-line absolute top-9 sm:top-14 w-full h-[1px] bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
+      <div className="geo-line absolute bottom-11 sm:bottom-14 w-full h-[1px] bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
+      <div className="geo-corner absolute top-3 left-3 sm:top-6 sm:left-6 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-l-2 border-orange-500" />
+      <div className="geo-corner absolute top-3 right-3 sm:top-6 sm:right-6 w-5 h-5 sm:w-6 sm:h-6 border-t-2 border-r-2 border-orange-500" />
+      <div className="geo-corner absolute bottom-3 left-3 sm:bottom-6 sm:left-6 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-l-2 border-orange-500" />
+      <div className="geo-corner absolute bottom-3 right-3 sm:bottom-6 sm:right-6 w-5 h-5 sm:w-6 sm:h-6 border-b-2 border-r-2 border-orange-500" />
 
-      {/* المرحلة 1: بطاقات المنتجات المتحركة */}
-      <div className="products-stage relative z-10 w-full max-w-5xl px-3 sm:px-6 grid grid-cols-3 gap-2 sm:gap-5">
+      <div className="products-stage relative z-10 w-full max-w-sm sm:max-w-5xl px-5 sm:px-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-5">
         {PRELOADER_PRODUCTS.map((item) => (
           <div
             key={item.id}
-            className="product-card relative bg-zinc-900/90 border border-orange-500/40 p-1.5 sm:p-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+            className="product-card relative bg-zinc-900/90 border border-orange-500/40 p-2 sm:p-3 flex sm:block items-center gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
           >
-            <div className="relative h-24 sm:h-44 w-full overflow-hidden bg-black mb-1.5 sm:mb-3">
+            <div className="relative h-16 w-24 sm:h-44 sm:w-full shrink-0 overflow-hidden bg-black sm:mb-3">
               <img
                 src={item.img}
                 alt={item.title}
@@ -257,17 +265,18 @@ export const Preloader: React.FC = () => {
                 UNIT_{item.id}
               </span>
             </div>
-            <span className="text-[8px] sm:text-[10px] text-orange-500 tracking-wider sm:tracking-widest block truncate">
-              {item.category}
-            </span>
-            <h3 className="text-[10px] sm:text-sm font-bold tracking-tight sm:tracking-wider leading-tight line-clamp-2">
-              {item.title}
-            </h3>
+            <div className="min-w-0 flex-1">
+              <span className="text-[9px] sm:text-[10px] text-orange-500 tracking-wider sm:tracking-widest block truncate">
+                {item.category}
+              </span>
+              <h3 className="text-xs sm:text-sm font-bold tracking-wide sm:tracking-wider leading-snug">
+                {item.title}
+              </h3>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* المرحلة 2: رسم وملء كلمة BEDO بالبرتقالي */}
       <div className="logo-stage invisible absolute inset-0 flex flex-col items-center justify-center z-20 px-6">
         <svg
           viewBox="0 0 540 130"
@@ -289,8 +298,7 @@ export const Preloader: React.FC = () => {
         </p>
       </div>
 
-      {/* شريط التقدم + العداد الرقمي */}
-      <div className="absolute bottom-5 sm:bottom-6 w-56 sm:w-80">
+      <div className="absolute bottom-4 sm:bottom-6 w-56 sm:w-80">
         <div className="flex justify-between items-center text-[10px] sm:text-[11px] mb-1.5 tracking-widest">
           <span className="text-zinc-400">SYSTEM_LOAD</span>
           <span
