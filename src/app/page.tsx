@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { products } from "../data/products";
+import {Preloader} from "../components/Preloader"
 import {
   Search,
   Cpu,
@@ -39,6 +40,8 @@ export default function HomePage() {
   });
 
   return (
+    <>
+    <Preloader />
     <div className="min-h-screen bg-zinc-50 text-zinc-900">
       {/* Navbar */}
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-zinc-200">
@@ -46,8 +49,7 @@ export default function HomePage() {
           <div className="flex items-center align-middle gap-2.5">
             <img
               src="/images/bedoLogo.png"
-              className="w-22 h-10 h-6 object-cover rounded-[5px] shadow-sm"
-            />
+              className="w-22 h-10 h-6 object-cover rounded-[5px] shadow-sm" />
             <span className="font-bold text-xl flex justify-center gap-2  align-middle tracking-tight text-orange-500 ">
               BEDO{" "}
             </span>
@@ -101,11 +103,8 @@ export default function HomePage() {
                 type="text"
                 placeholder="Search trainers, disciplines (Robotics, PLC, IoT, AI)..."
                 value={searchQuery}
-                onChange={(e) =>
-                  setSearchQuery(e.target.value)
-                }
-                className="w-full pr-4 pl-12 py-4 rounded-xl bg-white text-zinc-900 shadow-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
-              />
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pr-4 pl-12 py-4 rounded-xl bg-white text-zinc-900 shadow-xl focus:outline-none focus:ring-2 focus:ring-orange-500" />
             </div>
           </div>
         </div>
@@ -127,11 +126,9 @@ export default function HomePage() {
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-                  selectedCategory === cat
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition ${selectedCategory === cat
                     ? "bg-orange-600 text-white shadow-sm"
-                    : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100"
-                }`}
+                    : "bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100"}`}
               >
                 {cat}
               </button>
@@ -151,8 +148,7 @@ export default function HomePage() {
                   <img
                     src={product.image}
                     alt={product.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                   <span className="absolute top-3 left-3 bg-zinc-900/85 backdrop-blur-sm text-white text-xs px-3 py-1 rounded-full font-medium border border-zinc-700">
                     {product.category}
                   </span>
@@ -183,6 +179,6 @@ export default function HomePage() {
           ))}
         </div>
       </main>
-    </div>
+    </div></>
   );
 }
